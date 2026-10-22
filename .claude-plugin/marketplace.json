@@ -1,0 +1,15 @@
+{
+  "name": "cleantify",
+  "owner": { "name": "Cleantify", "url": "https://cleantify.ru" },
+  "metadata": { "description": "Cleantify web search and page reading for agents.", "version": "0.1.0" },
+  "plugins": [
+    {
+      "name": "cleantify",
+      "source": "./",
+      "description": "Web search and page reading for agents through Cleantify.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "category": "productivity"
+    }
+  ]
+}

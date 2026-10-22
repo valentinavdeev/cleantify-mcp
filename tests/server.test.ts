@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { connect, entry, json, startStub, succeeded, testKey } from './helpers.ts';
 import type { Recorded } from './helpers.ts';
@@ -132,7 +134,10 @@ describe('local failures (A5–A7)', () => {
 });
 
 describe('startup configuration (A8–A9)', () => {
-  const run = (env: Record<string, string>) => spawnSync(process.execPath, [entry], { env: { PATH: process.env.PATH ?? '', ...env }, input: '', encoding: 'utf8', timeout: 10000 });
+  // An empty HOME keeps a real ~/.config/cleantify/api-key out of these cases.
+  const emptyHome = mkdtempSync(join(tmpdir(), 'cleantify-empty-'));
+  after(() => rmSync(emptyHome, { recursive: true }));
+  const run = (env: Record<string, string>) => spawnSync(process.execPath, [entry], { env: { PATH: process.env.PATH ?? '', HOME: emptyHome, ...env }, input: '', encoding: 'utf8', timeout: 10000 });
   const bad: [string, Record<string, string>][] = [
     ['missing key', {}],
     ['malformed key', { CLEANTIFY_API_KEY: 'sk-not-a-cleantify-key' }],
@@ -152,6 +157,68 @@ describe('startup configuration (A8–A9)', () => {
       if (env.CLEANTIFY_API_KEY) assert.ok(!result.stderr.includes(env.CLEANTIFY_API_KEY));
     });
   }
+});
+
+describe('key file (A11)', () => {
+  const home = () => mkdtempSync(join(tmpdir(), 'cleantify-home-'));
+  const writeKey = (dir: string, content: string, mode: number) => {
+    mkdirSync(join(dir, '.config', 'cleantify'), { recursive: true });
+    const file = join(dir, '.config', 'cleantify', 'api-key');
+    writeFileSync(file, content, { mode });
+    chmodSync(file, mode);
+    return file;
+  };
+  const otherKey = `ct_${'Z'.repeat(43)}`;
+
+  test('reads the key from ~/.config/cleantify/api-key when the variable is absent', async () => {
+    const dir = home();
+    writeKey(dir, `${testKey}\n`, 0o600);
+    const stub = await startStub((_, response) => json(response, 200, succeeded({})));
+    const session = await connect({ HOME: dir, CLEANTIFY_API_URL: stub.url });
+    try {
+      await session.client.callTool({ name: 'web_fetch', arguments: { url: 'https://example.com/' } });
+      assert.equal(stub.requests[0]!.headers.authorization, `Bearer ${testKey}`);
+    } finally { await session.close(); await stub.close(); rmSync(dir, { recursive: true }); }
+  });
+  test('the variable wins over the file', async () => {
+    const dir = home();
+    writeKey(dir, otherKey, 0o600);
+    const stub = await startStub((_, response) => json(response, 200, succeeded({})));
+    const session = await connect({ HOME: dir, CLEANTIFY_API_KEY: testKey, CLEANTIFY_API_URL: stub.url });
+    try {
+      await session.client.callTool({ name: 'web_fetch', arguments: { url: 'https://example.com/' } });
+      assert.equal(stub.requests[0]!.headers.authorization, `Bearer ${testKey}`);
+    } finally { await session.close(); await stub.close(); rmSync(dir, { recursive: true }); }
+  });
+  const refuse = (dir: string) => spawnSync(process.execPath, [entry], { env: { PATH: process.env.PATH ?? '', HOME: dir }, input: '', encoding: 'utf8', timeout: 10000 });
+  test('refuses a key file readable by others', { skip: process.platform === 'win32' }, () => {
+    const dir = home();
+    writeKey(dir, testKey, 0o644);
+    const result = refuse(dir);
+    rmSync(dir, { recursive: true });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /chmod 600/);
+    assert.ok(!result.stderr.includes(testKey));
+  });
+  test('refuses a symlinked key file', { skip: process.platform === 'win32' }, () => {
+    const dir = home();
+    const real = writeKey(dir, testKey, 0o600);
+    const link = join(dir, '.config', 'cleantify', 'api-key');
+    renameSync(real, join(dir, 'real-key'));
+    symlinkSync(join(dir, 'real-key'), link);
+    const result = refuse(dir);
+    rmSync(dir, { recursive: true });
+    assert.notEqual(result.status, 0);
+    assert.ok(!result.stderr.includes(testKey));
+  });
+  test('without variable and file the message names both', () => {
+    const dir = home();
+    const result = refuse(dir);
+    rmSync(dir, { recursive: true });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /CLEANTIFY_API_KEY/);
+    assert.match(result.stderr, /\.config\/cleantify\/api-key/);
+  });
 });
 
 describe('stdout carries only MCP (A10)', () => {

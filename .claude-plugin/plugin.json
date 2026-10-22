@@ -1,0 +1,26 @@
+{
+  "name": "cleantify",
+  "version": "0.1.0",
+  "description": "Web search and page reading for agents: Yandex Search results and clean Markdown of any page, through Cleantify.",
+  "author": { "name": "Cleantify", "url": "https://cleantify.ru" },
+  "homepage": "https://cleantify.ru/docs",
+  "repository": "https://github.com/valentinavdeev/cleantify-mcp",
+  "license": "MIT",
+  "keywords": ["mcp", "search", "web-search", "yandex", "markdown", "crawler"],
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "Cleantify API key",
+      "description": "Key from https://cleantify.ru/cabinet, starts with ct_. Stored in secure storage.",
+      "required": true,
+      "sensitive": true
+    }
+  },
+  "mcpServers": {
+    "cleantify": {
+      "type": "http",
+      "url": "https://cleantify.ru/mcp",
+      "headers": { "Authorization": "Bearer ${user_config.api_key}" }
+    }
+  }
+}

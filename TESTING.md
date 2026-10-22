@@ -34,13 +34,25 @@ Exa/Jina/Firecrawl. Бэкенда, кабинета, квот и инфраст
    `http` — только для `127.0.0.1`/`localhost`. Без логина, query, hash.
 10. stdout содержит только протокол MCP. Ключ не попадает ни в stdout, ни в
     stderr, ни в результаты.
+11. Без `CLEANTIFY_API_KEY` ключ читается из `~/.config/cleantify/api-key`:
+    обычный файл (не ссылка), ≤ 4096 байт, права без доступа группе и
+    остальным (иначе отказ с подсказкой `chmod 600`). Переменная важнее файла.
+    Причина: клиенты не обязаны передавать stdio-процессу окружение (Agent
+    Plugins §9.1), SDK-клиенты пропускают только белый список переменных.
 
 ## B. Манифесты, офлайн
 
 1. `plugin.json`, `mcp.json` проходят JSON Schema Agent Plugins 1.0.0.
+   В `mcp.json` нет `headers`, `env` с секретами и клиентских полей: лишнее
+   поле в записи сервера заставляет строгий клиент её пропустить (§7.2).
+   Поэтому `extensions["com.openai"].auth` из документации Codex не кладём.
 2. `server.json` проходит схему MCP Registry 2025-12-11.
 3. `skills/*/SKILL.md`: `name` совпадает с папкой, `description` ≤ 1024.
-4. Версия совпадает во всех манифестах и `package.json`.
+4. Версия совпадает во всех манифестах, `package.json` и `src/index.ts`;
+   `mcp.json` запускает ровно эту версию пакета.
+6. `.claude-plugin/plugin.json`: ключ — `userConfig` с `sensitive: true`,
+   заголовок `Bearer ${user_config.api_key}`; `gemini-extension.json`:
+   `settings` с `sensitive: true`. URL везде `https://cleantify.ru/mcp`.
 5. В репо нет ничего похожего на ключ (`ct_[A-Za-z0-9_-]{43}`).
 
 ## C. Живые проверки против прода (нужен тестовый ключ, без платного Yandex)
