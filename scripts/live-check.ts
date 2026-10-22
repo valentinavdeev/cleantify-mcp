@@ -1,0 +1,34 @@
+// Live checks C1 and C3 from TESTING.md against the real service.
+// Usage: CLEANTIFY_KEY_FILE=path/to/key node scripts/live-check.ts
+// Reads only web_fetch (no Yandex search) and never prints the key.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+
+const keyFile = process.env.CLEANTIFY_KEY_FILE;
+if (!keyFile) throw new Error('Set CLEANTIFY_KEY_FILE');
+const key = readFileSync(keyFile, 'utf8').trim();
+const origin = process.env.CLEANTIFY_API_URL || 'https://cleantify.ru';
+const entry = fileURLToPath(new URL('../dist/index.js', import.meta.url));
+
+const local = new Client({ name: 'live-check', version: '0' });
+await local.connect(new StdioClientTransport({ command: process.execPath, args: [entry], env: { PATH: process.env.PATH ?? '', CLEANTIFY_API_KEY: key, CLEANTIFY_API_URL: origin }, stderr: 'inherit' }));
+const hosted = new Client({ name: 'live-check', version: '0' });
+await hosted.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin), { requestInit: { headers: { authorization: `Bearer ${key}` } } }));
+
+try {
+  const [mine, theirs] = await Promise.all([local.listTools(), hosted.listTools()]);
+  assert.deepEqual(mine.tools, theirs.tools);
+  console.log(`C3 tools/list matches the hosted server: ${mine.tools.map(tool => tool.name).join(', ')}`);
+
+  const result = await local.callTool({ name: 'web_fetch', arguments: { url: 'https://example.com/', max_chars: 2000 } });
+  const content = result.structuredContent as { status: string; error: { code: string } | null; data: { page?: { markdown?: string } } | null };
+  console.log(`C1 web_fetch: status=${content.status} error=${content.error?.code ?? 'none'} markdown_chars=${content.data?.page?.markdown?.length ?? 0}`);
+  assert.equal(content.status, 'succeeded');
+  assert.ok((content.data?.page?.markdown?.length ?? 0) > 0);
+} finally {
+  await local.close();
+  await hosted.close();
+}

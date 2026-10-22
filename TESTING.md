@@ -83,8 +83,22 @@ Exa/Jina/Firecrawl. Бэкенда, кабинета, квот и инфраст
   Claude ещё нужны иконка и `privacyPolicyUrl` (ждут политики ПДн).
 - C: вручную с тестовым ключом в `~/.api-keys/cleantify-plugin-test.key`.
 
-## Утверждения README, которые ещё не проверены вживую
+## Результаты 22.10.2026 (прод `https://cleantify.ru`, тестовый ключ)
 
-Установка как плагин в Codex, расширение Gemini CLI, конфиг Cursor,
-клиенты Agent Plugins кроме Codex. Вариант `npx` работает только после
-публикации в npm (по слову Валентина).
+| Проверка | Результат |
+| --- | --- |
+| A, B — `npm run check` | 40/40 по исходникам и по `dist` |
+| `claude plugin validate .` | PASS (для каталога Claude нет иконки и `privacyPolicyUrl`) |
+| C1 `web_fetch` через пакет — `scripts/live-check.ts` | `succeeded` |
+| C2 `web_results` | Не запускалась: если на сервере появился ключ Yandex, это платный вызов. Путь ошибки покрыт A4 |
+| C3 `tools/list` пакета = хостируемого | совпадает |
+| C4 Claude Code 2.1.308: marketplace из папки, `install --scope local --config api_key=…` | сервер `plugin:cleantify:cleantify` подключён; `claude -p` вызвал `mcp__plugin_cleantify_cleantify__web_fetch`, успех |
+| C5 Codex 0.162.1: `plugin marketplace add` + `plugin add`, отдельный `CODEX_HOME` | читает корневые `plugin.json`/`mcp.json` (Agent Plugins). `npx` не проверен — пакета нет в npm; с `node ${PLUGIN_ROOT}/dist/index.js` и ключом в `~/.config/cleantify/api-key` `codex exec` вызвал `mcp__cleantify__web_fetch` → `succeeded` |
+| Cursor agent 2026.10.16: `.cursor/mcp.json` из README, `${env:CLEANTIFY_API_KEY}` | `ready`, 4 инструмента; в stream-json `mcpToolCall` завершён, `status: succeeded` |
+
+## Ещё не проверено вживую
+
+- `npx -y cleantify-mcp` — после публикации в npm (по слову Валентина).
+- Установка из GitHub (`owner/repo`) — после создания репо.
+- Gemini CLI, VS Code и прочие клиенты Agent Plugins — клиентов нет на машине.
+- Windows.

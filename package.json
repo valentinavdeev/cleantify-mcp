@@ -39,7 +39,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-timeout=30000 tests/*.test.ts",
     "check": "npm run typecheck && npm test && npm run build && npm run test:dist",
-    "test:dist": "CLEANTIFY_MCP_ENTRY=../dist/index.js node --test --test-timeout=30000 tests/*.test.ts"
+    "test:dist": "CLEANTIFY_MCP_ENTRY=../dist/index.js node --test --test-timeout=30000 tests/*.test.ts",
+    "check:live": "npm run build && node scripts/live-check.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.3.1"
