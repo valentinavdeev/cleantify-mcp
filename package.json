@@ -1,0 +1,47 @@
+{
+  "name": "cleantify-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Cleantify web search and page reading (Yandex Search + Markdown reader) over the Cleantify API.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "cleantify-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "plugin.json",
+    "mcp.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/valentinavdeev/cleantify-mcp.git"
+  },
+  "homepage": "https://cleantify.ru/docs",
+  "keywords": [
+    "mcp",
+    "search",
+    "web-search",
+    "yandex",
+    "markdown",
+    "crawler"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-timeout=30000 tests/*.test.ts",
+    "check": "npm run typecheck && npm test && npm run build && npm run test:dist",
+    "test:dist": "CLEANTIFY_MCP_ENTRY=../dist/index.js node --test --test-timeout=30000 tests/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.3.1"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.3.1",
+    "@types/node": "24.19.2",
+    "typescript": "7.0.2"
+  }
+}
