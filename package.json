@@ -8,13 +8,15 @@
     "cleantify-mcp": "dist/index.js"
   },
   "files": [
-    "dist",
-    "skills",
-    "plugin.json",
-    "mcp.json",
     ".claude-plugin",
+    "LICENSE",
+    "README.md",
+    "dist",
     "gemini-extension.json",
-    "server.json"
+    "mcp.json",
+    "plugin.json",
+    "server.json",
+    "skills"
   ],
   "engines": {
     "node": ">=20"

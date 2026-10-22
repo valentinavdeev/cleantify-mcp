@@ -75,3 +75,16 @@ Exa/Jina/Firecrawl. Бэкенда, кабинета, квот и инфраст
 Платный поиск Yandex, публикация в GitHub/npm/MCP Registry — только по слову
 Валентина. Cursor, Gemini CLI, VS Code — README без живой проверки, пока не
 решено иное.
+
+## Как запускать
+
+- A и B: `npm run check` (типы, тесты по исходникам, сборка, тесты по `dist`).
+- Манифест Claude Code: `claude plugin validate .` — для подачи в каталог
+  Claude ещё нужны иконка и `privacyPolicyUrl` (ждут политики ПДн).
+- C: вручную с тестовым ключом в `~/.api-keys/cleantify-plugin-test.key`.
+
+## Утверждения README, которые ещё не проверены вживую
+
+Установка как плагин в Codex, расширение Gemini CLI, конфиг Cursor,
+клиенты Agent Plugins кроме Codex. Вариант `npx` работает только после
+публикации в npm (по слову Валентина).
