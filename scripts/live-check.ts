@@ -3,6 +3,7 @@
 // Reads only web_fetch (no Yandex search) and never prints the key.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
@@ -14,7 +15,10 @@ const origin = process.env.CLEANTIFY_API_URL || 'https://cleantify.ru';
 const entry = fileURLToPath(new URL('../dist/index.js', import.meta.url));
 
 const local = new Client({ name: 'live-check', version: '0' });
-await local.connect(new StdioClientTransport({ command: process.execPath, args: [entry], env: { PATH: process.env.PATH ?? '', CLEANTIFY_API_KEY: key, CLEANTIFY_API_URL: origin }, stderr: 'inherit' }));
+// CLEANTIFY_LIVE_PACKAGE=cleantify-mcp@x.y.z checks the published package through npx instead of dist/.
+const published = process.env.CLEANTIFY_LIVE_PACKAGE;
+const launch = published ? { command: 'npx', args: ['-y', published], cwd: tmpdir() } : { command: process.execPath, args: [entry] };
+await local.connect(new StdioClientTransport({ ...launch, env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', ...(process.env.npm_config_cache ? { npm_config_cache: process.env.npm_config_cache } : {}), CLEANTIFY_API_KEY: key, CLEANTIFY_API_URL: origin }, stderr: 'inherit' }));
 const hosted = new Client({ name: 'live-check', version: '0' });
 await hosted.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin), { requestInit: { headers: { authorization: `Bearer ${key}` } } }));
 

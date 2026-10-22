@@ -96,9 +96,11 @@ Exa/Jina/Firecrawl. Бэкенда, кабинета, квот и инфраст
 | C5 Codex 0.162.1: `plugin marketplace add` + `plugin add`, отдельный `CODEX_HOME` | читает корневые `plugin.json`/`mcp.json` (Agent Plugins). `npx` не проверен — пакета нет в npm; с `node ${PLUGIN_ROOT}/dist/index.js` и ключом в `~/.config/cleantify/api-key` `codex exec` вызвал `mcp__cleantify__web_fetch` → `succeeded` |
 | Cursor agent 2026.10.16: `.cursor/mcp.json` из README, `${env:CLEANTIFY_API_KEY}` | `ready`, 4 инструмента; в stream-json `mcpToolCall` завершён, `status: succeeded` |
 
+| npm `cleantify-mcp@0.1.0` через `npx` (чистый кэш) — `CLEANTIFY_LIVE_PACKAGE=cleantify-mcp@0.1.0 npm run check:live` | C1 `succeeded`, C3 совпадает |
+| Claude Code: `claude plugin marketplace add valentinavdeev/cleantify-mcp` из GitHub | подключён, `web_fetch` → `succeeded`; Валентин поставил себе так же |
+
 ## Ещё не проверено вживую
 
-- `npx -y cleantify-mcp` — после публикации в npm (по слову Валентина).
-- Установка из GitHub (`owner/repo`) — после создания репо.
+- Codex: установка из GitHub с настоящим `npx` (проверено с `node dist/index.js`).
 - Gemini CLI, VS Code и прочие клиенты Agent Plugins — клиентов нет на машине.
 - Windows.
