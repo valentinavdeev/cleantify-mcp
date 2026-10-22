@@ -132,6 +132,18 @@ npm run check   # типы, тесты, сборка, тесты собранн�
 
 Что и как проверяется — [TESTING.md](TESTING.md).
 
+Выпуск новой версии:
+
+1. Описания инструментов в `src/tools.ts` повторяют хостируемый сервер.
+   Если они изменились на сервисе — обновите `src/tools.ts` и
+   `tests/fixtures/service-tools.json`.
+2. Поднимите версию в `package.json`, `src/index.ts` и манифестах
+   (`npm test` проверяет, что она везде одна).
+3. `npm run check`, затем `npm run check:live` с тестовым ключом
+   (`CLEANTIFY_KEY_FILE=…`): сравнивает `tools/list` с продом и читает одну
+   страницу, без платного поиска.
+4. `npm publish --access public` (нужна 2FA), тег `vX.Y.Z`, push.
+
 ## English
 
 Cleantify MCP gives agents Yandex web search and clean Markdown page reading.
