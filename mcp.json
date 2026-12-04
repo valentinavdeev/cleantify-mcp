@@ -4,7 +4,7 @@
     "cleantify": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "cleantify-mcp@0.1.0"]
+      "args": ["-y", "cleantify-mcp@0.2.0"]
     }
   }
 }

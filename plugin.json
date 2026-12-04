@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cleantify",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Web search and page reading for agents: Yandex Search results and clean Markdown of any page, through Cleantify.",
   "author": { "name": "Cleantify", "url": "https://cleantify.ru" },
   "homepage": "https://cleantify.ru/docs",

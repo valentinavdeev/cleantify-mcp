@@ -3,7 +3,7 @@
   "name": "io.github.valentinavdeev/cleantify",
   "title": "Cleantify",
   "description": "Web search (Yandex) and clean Markdown page reading for agents.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "websiteUrl": "https://cleantify.ru/docs",
   "repository": { "url": "https://github.com/valentinavdeev/cleantify-mcp", "source": "github" },
   "remotes": [
@@ -19,7 +19,7 @@
     {
       "registryType": "npm",
       "identifier": "cleantify-mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         { "name": "CLEANTIFY_API_KEY", "description": "Key from https://cleantify.ru/cabinet, starts with ct_", "isRequired": true, "isSecret": true }
