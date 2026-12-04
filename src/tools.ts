@@ -284,6 +284,102 @@ export const tools: Tool[] = [
       ],
       "additionalProperties": false
     }
+  },
+  {
+    "name": "wordstat",
+    "description": "Query Yandex Wordstat search demand statistics (top related phrases & associations, historical dynamics, or regional distribution). Spends 1 search quota. For dynamics with weekly/monthly period only the \"+\" operator is supported in phrase.",
+    "annotations": {
+      "title": "Yandex Wordstat",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "_meta": {
+      "anthropic/searchHint": "wordstat keyword demand seo frequency trends regions russia"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "top_requests",
+            "dynamics",
+            "regions"
+          ],
+          "default": "top_requests",
+          "description": "top_requests: frequency + associations; dynamics: trend over time (requires from_date); regions: demand by region/city."
+        },
+        "phrase": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Keyword or Wordstat expression (supports +, -, !, quotes, grouping)."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "default": 50,
+          "description": "Number of top phrases for top_requests."
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "Optional Yandex region IDs (e.g. [213] for Moscow, [2] for Saint Petersburg)."
+        },
+        "devices": {
+          "type": "string",
+          "enum": [
+            "all",
+            "desktop",
+            "phone",
+            "tablet"
+          ],
+          "default": "all"
+        },
+        "period": {
+          "type": "string",
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly"
+          ],
+          "default": "monthly",
+          "description": "Grouping period for dynamics."
+        },
+        "from_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Start date YYYY-MM-DD (required for dynamics)."
+        },
+        "to_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Optional end date YYYY-MM-DD for dynamics."
+        },
+        "region_type": {
+          "type": "string",
+          "enum": [
+            "all",
+            "cities",
+            "regions"
+          ],
+          "default": "all",
+          "description": "Filter for regions mode."
+        }
+      },
+      "required": [
+        "phrase"
+      ],
+      "additionalProperties": false
+    }
   }
 ]
 ;
