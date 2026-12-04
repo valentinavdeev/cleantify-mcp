@@ -37,6 +37,7 @@ describe('routing, auth and pass-through (A2–A4)', () => {
     ['web_search', { query: 'postgres' }, '/api/v1/search-and-fetch', { query: 'postgres', limit: 3, fetch_count: 3 }],
     ['web_search', { query: 'postgres', limit: 5, page: 1 }, '/api/v1/search-and-fetch', { query: 'postgres', page: 1, limit: 5, fetch_count: 5 }],
     ['image_search', { query: 'кот', size: 'large' }, '/api/v1/images', { query: 'кот', size: 'large' }],
+    ['wordstat', { phrase: 'купить велосипед', regions: [213], limit: 20 }, '/api/v1/wordstat', { phrase: 'купить велосипед', regions: [213], limit: 20 }],
   ];
   for (const [name, args, path, body] of cases) {
     test(`${name} ${JSON.stringify(args)} → POST ${path}`, async () => {

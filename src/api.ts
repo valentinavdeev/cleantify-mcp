@@ -16,6 +16,7 @@ const routes: Record<string, string> = {
   web_fetch: 'fetch',
   web_search: 'search-and-fetch',
   image_search: 'images',
+  wordstat: 'wordstat',
 };
 
 export const isTool = (name: string) => Object.hasOwn(routes, name);

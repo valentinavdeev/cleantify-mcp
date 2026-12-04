@@ -1,6 +1,6 @@
 {
   "name": "cleantify-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for Cleantify web search and page reading (Yandex Search + Markdown reader) over the Cleantify API.",
   "license": "MIT",
   "type": "module",
